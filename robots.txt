@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /assets/Hafis-Abdul-Rasak-CV.pdf$
+
+Sitemap: https://hafisabdulrasak.com/sitemap.xml
