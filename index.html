@@ -236,82 +236,6 @@
     50% { transform: scaleY(1); opacity: 1; }
   }
 
-  /* ====== Photo Reveal (parallax pin) ====== */
-  .photo-pin { position: relative; height: 240vh; background: var(--bg); }
-  .photo-stage {
-    position: sticky; top: 0;
-    height: 100vh;
-    overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .photo-frame {
-    position: absolute;
-    left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
-    width: 30vw;
-    height: 60vh;
-    overflow: hidden;
-    will-change: width, height, transform;
-    border: 1px solid var(--line-strong);
-  }
-  .photo-frame img {
-    position: absolute;
-    left: 50%; top: 50%;
-    transform: translate(-50%, -50%) scale(1.15);
-    height: 130%;
-    min-width: 100%;
-    object-fit: cover;
-    will-change: transform;
-    filter: contrast(1.05) saturate(0.9);
-  }
-  .photo-frame::after {
-    content: "";
-    position: absolute; inset: 0;
-    background: linear-gradient(180deg, transparent 50%, var(--bg) 100%);
-    pointer-events: none;
-  }
-  .photo-overlay-text {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 60px 40px;
-    z-index: 5;
-    mix-blend-mode: difference;
-    color: white;
-  }
-  .photo-overlay-text .top, .photo-overlay-text .bot {
-    display: flex; justify-content: space-between; align-items: end;
-    font-family: var(--mono); font-size: 11px;
-    text-transform: uppercase; letter-spacing: 0.22em;
-    opacity: 0.85;
-  }
-  .photo-overlay-text .center {
-    font-family: var(--serif);
-    font-size: clamp(48px, 8vw, 140px);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
-    text-align: center;
-    will-change: transform, opacity;
-  }
-  .photo-overlay-text .center .it { font-style: italic; color: var(--accent); }
-  .photo-crosshair {
-    position: absolute; width: 24px; height: 24px;
-    border: 1px solid white;
-    mix-blend-mode: difference;
-  }
-  .photo-crosshair.tl { top: 24px; left: 24px; border-right: none; border-bottom: none; }
-  .photo-crosshair.tr { top: 24px; right: 24px; border-left: none; border-bottom: none; }
-  .photo-crosshair.bl { bottom: 24px; left: 24px; border-right: none; border-top: none; }
-  .photo-crosshair.br { bottom: 24px; right: 24px; border-left: none; border-top: none; }
-
-  @media (max-width: 1000px) {
-    .photo-pin { height: 180vh; }
-    .photo-frame { width: 70vw; height: 50vh; }
-  }
-
   /* ====== Marquee ribbon ====== */
   .ribbon {
     border-top: 1px solid var(--line);
@@ -1513,7 +1437,6 @@
     .terminal-hud { display: none; }
     .nav .nav-clock { display: none; }
     .progress-rail { height: 1px; }
-    .photo-pin { display: none; }
   }
 
   @media (max-width: 420px) {
@@ -1605,33 +1528,6 @@
           <span>Status</span>
           <strong>Open to new work</strong>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ====== PHOTO REVEAL ====== -->
-  <div class="photo-pin" id="photoPin">
-    <div class="photo-stage">
-      <div class="photo-frame" id="photoFrame">
-        <img id="photoImg" src="assets/hafis-portrait.jpg" alt="Hafis Abdul Rasak" />
-        <div class="photo-overlay-text" id="photoText">
-          <div class="top">
-            <span>The Operator</span>
-            <span>Frame · 002</span>
-          </div>
-          <div class="center">
-            Builder of<br/>
-            <span class="it">systems.</span>
-          </div>
-          <div class="bot">
-            <span>Dubai · 2026</span>
-            <span>HAR · 25.27°N</span>
-          </div>
-        </div>
-        <span class="photo-crosshair tl"></span>
-        <span class="photo-crosshair tr"></span>
-        <span class="photo-crosshair bl"></span>
-        <span class="photo-crosshair br"></span>
       </div>
     </div>
   </div>
@@ -2258,11 +2154,6 @@
   var heroName = document.getElementById('heroName');
   var heroSub = document.getElementById('heroSub');
 
-  var photoPin = document.getElementById('photoPin');
-  var photoFrame = document.getElementById('photoFrame');
-  var photoImg = document.getElementById('photoImg');
-  var photoText = document.getElementById('photoText');
-
   var manifestoEl = document.getElementById('manifesto');
   var manifestoWords = manifestoEl.querySelectorAll('.word');
 
@@ -2302,28 +2193,6 @@
       if (heroSub) {
         heroSub.style.opacity = (1 - hp * 1.2);
         heroSub.style.transform = 'translateY(' + (hp * 40) + 'px)';
-      }
-    }
-
-    // Photo reveal
-    if (photoPin) {
-      var pr = photoPin.getBoundingClientRect();
-      var ptotal = photoPin.offsetHeight - window.innerHeight;
-      var pp = clamp01(-pr.top / Math.max(1, ptotal));
-      var open = Math.min(1, pp / 0.55);
-      var after = Math.max(0, (pp - 0.55) / 0.45);
-      if (photoFrame) {
-        photoFrame.style.width = (30 + open * 70) + 'vw';
-        photoFrame.style.height = (60 + open * 40) + 'vh';
-      }
-      if (photoImg) {
-        var pscale = 1.15 - open * 0.1;
-        var ty = -after * 8;
-        photoImg.style.transform = 'translate(-50%, calc(-50% + ' + ty + 'vh)) scale(' + pscale + ')';
-      }
-      if (photoText) {
-        photoText.style.opacity = open;
-        photoText.style.transform = 'translateY(' + ((1 - open) * 20) + 'px)';
       }
     }
 
